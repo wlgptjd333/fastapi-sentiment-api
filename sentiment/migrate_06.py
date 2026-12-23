@@ -1,4 +1,4 @@
-"""04단계 SQLite 테이블을 06단계로 확장합니다 (교육용, 반복 실행 가능)."""
+"""04단계 SQLite 테이블을 06단계로 확장합니다 (예제용, 반복 실행 가능)."""
 from sqlalchemy import inspect, text
 from .db import Base, engine
 from . import models

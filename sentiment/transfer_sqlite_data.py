@@ -1,4 +1,4 @@
-"""교육용: SQLite 백업의 text_items 내용을 비어 있는 PostgreSQL로 복사합니다. (교재 06-20-10)
+"""예제용: SQLite 백업의 text_items 내용을 비어 있는 PostgreSQL로 복사합니다. (참고 자료 06-20-10)
 
 실행: python -m sentiment.transfer_sqlite_data
 주의: 기존 id는 새 DB에서 새로 발급됩니다. 운영 DB용 범용 이전 도구가 아닙니다.
