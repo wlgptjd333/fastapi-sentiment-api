@@ -1,72 +1,77 @@
-# FastAPI Sentiment
+# FastAPI Sentiment API
 
-Hugging Face 감정분석 모델을 FastAPI로 서빙하는 작은 API입니다.
-동기 추론에서 시작해 DB 저장, Celery 비동기 처리, PostgreSQL 전환까지 단계별로 쌓았고, 단계마다 태그로 남겨 두었습니다.
+Hugging Face 감정 분석 모델을 FastAPI로 서빙합니다.
+같은 모델을 동기 추론과 Celery 비동기 작업으로 제공하고, 결과는 PostgreSQL에 저장하고 Redis에 캐시합니다.
 
-| 태그 | 내용 |
-|---|---|
-| `step-02` | `/predict/` 입력 → 모델 추론 → 화면 |
-| `step-04` | `/new/`, `/items/` SQLite 저장, 목록 · 상세 · 수정 · 삭제 |
-| `step-06` | Redis · Celery로 `/new/` 분석을 Worker에서 처리, 결과 캐시 |
-| `step-06-pg` | 저장소를 SQLite → Docker PostgreSQL(5433)로 전환 |
+`FastAPI` `Hugging Face Transformers` `Celery` `Redis` `PostgreSQL` `SQLAlchemy`
 
-## 측정 결과 (RTX 3060)
-
-| 항목 | 시간 |
+| 요청 (RTX 3060) | 시간 |
 |---|---:|
-| `POST /new/` 응답 | 0.02초 |
-| 첫 분석 완료 (Worker 모델 로딩) | 약 6초 |
+| 비동기 접수 `POST /new/` | 0.02초 |
 | 같은 문장 재분석 (캐시) | 0.02초 |
-| `POST /predict/` 첫 요청 / 다음 요청 | 1.4초 / 0.005초 |
+| 동기 추론 `POST /predict/` | 0.005초 |
+| 모델 첫 로딩: Worker / API | 약 6초 / 1.4초 |
+
+## 구조
+
+```mermaid
+flowchart LR
+    B["브라우저"] -->|"/predict/"| F["FastAPI"]
+    B -->|"/new/"| F
+    F -->|"저장 · 조회"| P[("PostgreSQL")]
+    F -->|"작업 등록"| R[("Redis")]
+    R --> W["Celery Worker"]
+    W -->|"결과 저장"| P
+```
+
+| 경로 | 하는 일 |
+|---|---|
+| `/predict/` | 문장을 바로 분석해 보여 줍니다 |
+| `/new/` | 문장을 저장하고 분석은 Worker에 맡깁니다 |
+| `/items/` | 저장한 문장의 목록 · 상세 · 수정 · 삭제 |
 
 ## 실행
 
-Docker Desktop을 켠 뒤 `.env`를 만듭니다. DB · Redis 주소와 계정은 여기서 읽습니다 (Git 제외).
+Python 3.12, Docker가 필요합니다. 모델(약 520MB)은 처음 실행할 때 받습니다.
 
 ```bash
-cp .env.example .env   # 값 채우기
+git clone https://github.com/wlgptjd333/fastapi-sentiment-api.git
+cd fastapi-sentiment-api
+uv venv --python 3.12 && source .venv/bin/activate
+uv pip install -r requirements.txt
+cp .env.example .env     # DB · Redis 주소와 계정 채우기
+docker compose up -d     # Redis 6380 · PostgreSQL 5433
 ```
 
-터미널 3개에서 각각 실행합니다. `.env`를 바꾸면 FastAPI와 Worker를 둘 다 다시 켭니다.
+Worker와 API는 터미널을 나눠 실행합니다.
 
 ```bash
-docker compose up -d   # Redis(6380) + PostgreSQL(5433)
+celery -A sentiment.celery_app:celery_app worker --loglevel=info --pool=solo
 ```
 
 ```bash
-source .venv/bin/activate && celery -A sentiment.celery_app:celery_app worker --loglevel=info --pool=solo
+python -m uvicorn main:app --reload
 ```
 
-```bash
-source .venv/bin/activate && python -m uvicorn main:app --reload
-```
-
-- 동기: http://127.0.0.1:8000/predict/
-- 비동기: http://127.0.0.1:8000/new/
-- 목록: http://127.0.0.1:8000/items/
+http://127.0.0.1:8000/predict/ 에서 바로 써 볼 수 있습니다. `.env`에 빠진 값이 있으면 실행할 때 알려 줍니다.
 
 ## 테스트
 
-테스트는 DB에 글을 쓰고 지우므로 임시 SQLite로 돌립니다.
+DB에 쓰고 지우는 테스트라 임시 SQLite로 돌립니다.
 
 ```bash
 DATABASE_URL=sqlite:////tmp/test_sentiment.db python -m pytest -q
 ```
 
-## DB 확인
+## 단계별 태그
 
-- 터미널: `docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT * FROM text_items"'`
-- DBeaver: PostgreSQL, Host `127.0.0.1`, Port `5433`, 계정은 `.env` 값
+동기 추론에서 시작해 한 단계씩 쌓았습니다. 태그로 각 시점의 코드를 볼 수 있습니다.
 
-## 새 PC에서 시작할 때
-
-clone만으로는 실행되지 않습니다. 아래는 Git에 없습니다.
-
-| 없는 것 | 해결 |
+| 태그 | 더한 것 |
 |---|---|
-| `.env` | `cp .env.example .env` 후 값 채우기 |
-| `.venv` | `uv venv --python 3.12 && source .venv/bin/activate && uv pip install -r requirements.txt` |
-| PostgreSQL 데이터 | 빈 DB로 시작. FastAPI를 켜면 `text_items` 테이블 생성 |
-| Hugging Face 모델 | 첫 실행 때 자동 다운로드 (약 520MB) |
+| `step-02` | 동기 추론 |
+| `step-04` | SQLite 저장, 목록 · 수정 · 삭제 |
+| `step-06` | Redis · Celery 비동기 처리, 결과 캐시 |
+| `step-06-pg` | PostgreSQL 전환 |
 
-`.env` 항목이 빠져 있으면 실행할 때 어떤 값이 없는지 알려 줍니다.
+외부 예제의 단계 구성을 바탕으로 만들었습니다.

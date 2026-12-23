@@ -16,7 +16,7 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 
 # ============================================================
-# ② .env에서 PostgreSQL 주소 읽기 (06-20에서 SQLite → PostgreSQL로 변경)
+# ② .env에서 PostgreSQL 주소 읽기
 # ============================================================
 # 프로젝트 루트(fastapi_sentiment/.env)의 DATABASE_URL을 읽습니다.
 #
