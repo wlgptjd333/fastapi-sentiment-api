@@ -1,7 +1,18 @@
 # FastAPI Sentiment
 
-Hugging Face 감정분석 모델을 FastAPI로 서빙하는 작은 API입니다.
-동기 추론에서 시작해 DB 저장, Celery 비동기 처리, PostgreSQL 전환까지 단계별로 쌓았고, 단계마다 태그로 남겨 두었습니다.
+Hugging Face 감정분석 모델을 서빙하는 API입니다. 동기 추론에서 시작해 저장, 비동기 처리, PostgreSQL 전환까지 구조가 바뀌는 과정을 태그로 남겼습니다.
+
+```mermaid
+flowchart LR
+    A["POST /new/"] --> B["FastAPI"]
+    B -->|"작업 등록"| C[("Redis")]
+    C --> D["Celery Worker<br/>감정분석 모델"]
+    D --> E[("PostgreSQL")]
+    D -->|"결과 캐시"| C
+    B -->|"목록 · 상세"| E
+```
+
+분석을 Worker로 넘겨 응답은 0.02초에 끝나고, 같은 문장은 캐시에서 0.02초에 돌려줍니다.
 
 | 태그 | 내용 |
 |---|---|
