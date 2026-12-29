@@ -1,5 +1,9 @@
 {%- macro tone(label) -%}{% set l = (label or '')|lower %}{% if 'pos' in l %}pos{% elif 'neg' in l %}neg{% endif %}{%- endmacro -%}
-{%- macro verdict(label, score) -%}
-<div class="{{ tone(label) }}"><div class="verdict"><span>{{ label }}</span><span>{{ '%.4f'|format(score) }}</span></div>
-<div class="scale" style="--p:{{ '%.1f'|format(score * 100) }}%"></div></div>
+{%- macro bubble(text, label='', score=none) -%}
+{% set t = tone(label) %}<div class="bubble {{ t }}">
+<p class="sentence">{{ text }}</p>
+{% if score is not none %}<div class="verdict">
+{% if t %}<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M14 13v6M34 13v6"/><path d="{{ 'M10 29c6 12 22 12 28 0' if t == 'pos' else 'M10 38c6-12 22-12 28 0' }}"/></g></svg>{% endif %}
+<strong>{{ label }}</strong><span>{{ '%.4f'|format(score) }}</span></div>{% endif %}
+</div>
 {%- endmacro -%}

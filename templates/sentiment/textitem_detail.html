@@ -1,26 +1,20 @@
-{% extends "base.html" %}{% from "sentiment/_tone.html" import verdict %}
+{% extends "base.html" %}{% from "sentiment/_tone.html" import bubble %}
 
 {% block content %}
 
 <h1>감정 기록</h1>
 
 <div class="reading">
-  <p class="sentence">{{ item.text }}</p>
+  {{ bubble(item.text, item.label, none if item.is_analyzing or item.status == 'FAILED' else item.score) }}
 
   {% if item.is_analyzing %}
-    <p>분석 중입니다. 완료 후 화면이 갱신됩니다.</p>
+    <p>분석 중입니다. 끝나면 바뀝니다.</p>
 
   {% elif item.status == 'FAILED' %}
     <p class="error">
       분석 실패: {{ item.error_message }}.
       Redis·Celery 로그를 확인하세요.
     </p>
-
-  {% elif item.score is not none %}
-    {{ verdict(item.label, item.score) }}
-
-  {% else %}
-    <p>미분석</p>
   {% endif %}
 
   <p class="meta">
