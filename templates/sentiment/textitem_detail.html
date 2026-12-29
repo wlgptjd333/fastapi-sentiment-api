@@ -1,21 +1,11 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% from "sentiment/_tone.html" import verdict %}
 
 {% block content %}
 
-<h1>감정 기록 상세</h1>
+<h1>감정 기록</h1>
 
-<div class="card">
-  <p>입력: {{ item.text }}</p>
-
-  <p>
-    상태:
-    <strong
-      id="analysis-status"
-      data-status-url="{{ url_for('item_status', item_id=item.id) }}"
-    >
-      {{ item.status }}
-    </strong>
-  </p>
+<div class="reading">
+  <p class="sentence">{{ item.text }}</p>
 
   {% if item.is_analyzing %}
     <p>분석 중입니다. 완료 후 화면이 갱신됩니다.</p>
@@ -26,37 +16,27 @@
       Redis·Celery 로그를 확인하세요.
     </p>
 
-  {% else %}
-    <p>라벨: {{ item.label }}</p>
+  {% elif item.score is not none %}
+    {{ verdict(item.label, item.score) }}
 
-    <p>
-      점수:
-      {% if item.score is not none %}
-        {{ '%.4f'|format(item.score) }}
-      {% else %}
-        미분석
-      {% endif %}
-    </p>
+  {% else %}
+    <p>미분석</p>
   {% endif %}
+
+  <p class="meta">
+    상태
+    <strong
+      id="analysis-status"
+      data-status-url="{{ url_for('item_status', item_id=item.id) }}"
+    >{{ item.status }}</strong>
+  </p>
 </div>
 
-<a
-  class="btn"
-  href="{{ url_for('item_update_page', item_id=item.id) }}"
->
-  수정
-</a>
-
-<a
-  class="btn"
-  href="{{ url_for('item_delete_page', item_id=item.id) }}"
->
-  삭제
-</a>
-
-<a class="btn" href="{{ url_for('item_list') }}">
-  목록
-</a>
+<div class="actions">
+  <a class="btn" href="{{ url_for('item_list') }}">목록</a>
+  <a class="btn" href="{{ url_for('item_update_page', item_id=item.id) }}">수정</a>
+  <a class="btn" href="{{ url_for('item_delete_page', item_id=item.id) }}">삭제</a>
+</div>
 
 {% if item.is_analyzing %}
 

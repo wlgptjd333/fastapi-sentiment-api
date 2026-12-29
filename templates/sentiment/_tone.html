@@ -1,0 +1,5 @@
+{%- macro tone(label) -%}{% set l = (label or '')|lower %}{% if 'pos' in l %}pos{% elif 'neg' in l %}neg{% endif %}{%- endmacro -%}
+{%- macro verdict(label, score) -%}
+<div class="{{ tone(label) }}"><div class="verdict"><span>{{ label }}</span><span>{{ '%.4f'|format(score) }}</span></div>
+<div class="scale" style="--p:{{ '%.1f'|format(score * 100) }}%"></div></div>
+{%- endmacro -%}
