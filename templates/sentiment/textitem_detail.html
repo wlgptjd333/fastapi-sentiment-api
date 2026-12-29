@@ -8,12 +8,12 @@
   {{ bubble(item.text, item.label, none if item.is_analyzing or item.status == 'FAILED' else item.score) }}
 
   {% if item.is_analyzing %}
-    <p>분석 중입니다. 끝나면 바뀝니다.</p>
+    <p>분석 중</p>
 
   {% elif item.status == 'FAILED' %}
     <p class="error">
-      분석 실패: {{ item.error_message }}.
-      Redis·Celery 로그를 확인하세요.
+      분석 실패: {{ item.error_message }}
+      (Redis·Celery 로그 확인)
     </p>
   {% endif %}
 

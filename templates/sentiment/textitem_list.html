@@ -4,4 +4,4 @@
 <a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.text|truncate(40) }}</a>
 {% if item.score is not none %}<strong class="{{ tone(item.label) }}">{{ item.label }}</strong><span>{{ '%.4f'|format(item.score) }}</span>
 {% else %}<span class="{{ 'error' if item.status == 'FAILED' else 'meta' }}">{{ item.status }}</span><span class="meta">미분석</span>{% endif %}
-</li>{% else %}<li class="empty">저장된 글이 없습니다.</li>{% endfor %}</ul>{% endblock %}
+</li>{% else %}<li class="empty">기록 없음</li>{% endfor %}</ul>{% endblock %}
