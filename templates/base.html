@@ -2,5 +2,6 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}감정분석{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static', path='/css/sentiment.css') }}"></head>
-<body><main class="container"><header><a href="/predict/">FastAPI Sentiment</a></header>
-{% block content %}{% endblock %}</main></body></html>
+<body><div class="container"><header><strong>문장 감정분석</strong>
+<nav aria-label="주 메뉴"><a href="{{ url_for('predict_page') }}" {% if request.url.path == '/predict/' %}aria-current="page"{% endif %}>바로 분석</a><a href="{{ url_for('item_list') }}" {% if request.url.path != '/predict/' %}aria-current="page"{% endif %}>감정 기록</a></nav></header>
+<main>{% block content %}{% endblock %}</main></div></body></html>

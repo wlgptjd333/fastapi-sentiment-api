@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% block content %}
-<h1>삭제 확인</h1><p>{{ item.text }}</p><p>정말 삭제할까요?</p>
+<h1>이 기록을 삭제할까요?</h1><p>삭제하면 되돌릴 수 없습니다.</p>
+<div class="reading"><p class="sentence">{{ item.text }}</p></div>
 <form method="post" action="{{ url_for('item_delete', item_id=item.id) }}">
-<button type="submit">삭제</button><a class="btn" href="{{ url_for('item_detail', item_id=item.id) }}">취소</a>
+<div class="actions"><button class="danger" type="submit">삭제</button><a class="btn" href="{{ url_for('item_detail', item_id=item.id) }}">취소</a></div>
 </form>{% endblock %}
