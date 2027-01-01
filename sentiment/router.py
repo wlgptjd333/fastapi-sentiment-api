@@ -40,7 +40,7 @@ def predict(request: Request, text: str = Form(default="")):
     value = checked(text)
     if value is None:
         return templates.TemplateResponse(request=request, name="sentiment/predict.html",
-            context={"text": text, "result": None, "error": "문장은 1~500자로 입력하세요."}, status_code=400)
+            context={"text": text, "result": None, "error": "문장 길이는 1~500자"}, status_code=400)
     # HTTP 요청 안에서 모델이 끝날 때까지 기다림: 동기 방식
     result = analyze_text(value, use_cache=False)
     return render(request, "predict.html", text=value, result={"input":value, **result}, error=None)
@@ -59,7 +59,7 @@ def item_create(request: Request, text: str = Form(default=""), db: Session = De
     value = checked(text)
     if value is None:
         return templates.TemplateResponse(request=request, name="sentiment/textitem_form.html",
-            context={"item":None, "text":text, "error":"문장은 1~500자로 입력하세요."}, status_code=400)
+            context={"item":None, "text":text, "error":"문장 길이는 1~500자"}, status_code=400)
     # 먼저 저장 → Celery에는 ID만 전달 → 즉시 redirect
     item = TextItem(text=value, label="", score=None, status="PENDING", is_analyzing=True, revision=1)
     db.add(item)
@@ -72,7 +72,7 @@ def item_create(request: Request, text: str = Form(default=""), db: Session = De
 def item_detail(request: Request, item_id: int, db: Session = Depends(get_db)):
     item = db.get(TextItem, item_id)
     if item is None:
-        raise HTTPException(status_code=404, detail="해당 글이 없습니다.")
+        raise HTTPException(status_code=404, detail="없는 글")
     return render(request, "textitem_detail.html", item=item)
 
 @router.get("/items/{item_id}/status", name="item_status")
@@ -98,7 +98,7 @@ def item_update(request: Request, item_id: int, text: str = Form(default=""), db
     value = checked(text)
     if value is None:
         return templates.TemplateResponse(request=request, name="sentiment/textitem_form.html",
-            context={"item":item,"text":text,"error":"문장은 1~500자로 입력하세요."}, status_code=400)
+            context={"item":item,"text":text,"error":"문장 길이는 1~500자"}, status_code=400)
     item.text = value
     item.label = ""
     item.score = None

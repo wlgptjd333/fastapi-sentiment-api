@@ -73,3 +73,17 @@ def test_worker_failure_updates_db(monkeypatch):
     with pytest.raises(RuntimeError):
         tasks_mod.analyze_textitem_task.run(item_id,rev)
     assert client.get(f'/items/{item_id}/status').json()['status']=='FAILED'
+
+
+def test_db_is_temporary():
+    from sentiment.db import engine
+    assert engine.url.get_backend_name() == "sqlite"
+
+
+def test_unexpected_model_output_is_refused():
+    import pytest
+    from sentiment.hf_model import normalize_prediction
+    assert normalize_prediction([[{"label": "Positive", "score": 0.9}]]) == {"label": "Positive", "score": 0.9}
+    for bad in ([], {"label": "", "score": 1}, {"label": "Positive"}):
+        with pytest.raises(ValueError):
+            normalize_prediction(bad)

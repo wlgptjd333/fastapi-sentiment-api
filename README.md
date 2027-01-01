@@ -1,6 +1,6 @@
 # FastAPI Sentiment
 
-Hugging Face 감정분석 모델을 서빙하는 API입니다. 동기 추론에서 시작해 저장, 비동기 처리, PostgreSQL 전환까지 구조가 바뀌는 과정을 태그로 남겼습니다.
+Hugging Face 감정분석 API. 동기 추론에서 시작해 저장, 비동기 처리, PostgreSQL 전환까지 구조가 바뀌는 과정을 태그로 남겼다.
 
 ```mermaid
 flowchart LR
@@ -12,7 +12,7 @@ flowchart LR
     B -->|"목록 · 상세"| E
 ```
 
-분석은 Worker가 맡으므로 접수 응답은 모델을 기다리지 않습니다.
+분석은 Worker가 맡으므로 접수 응답은 모델을 기다리지 않는다.
 
 | 태그 | 내용 |
 |---|---|
@@ -32,13 +32,13 @@ flowchart LR
 
 ## 실행
 
-Docker Desktop을 켠 뒤 `.env`를 만듭니다. DB · Redis 주소와 계정은 여기서 읽습니다 (Git 제외).
+Docker Desktop을 켠 뒤 `.env`를 만든다. DB · Redis 주소와 계정은 여기서 읽는다 (Git 제외).
 
 ```bash
 cp .env.example .env   # 값 채우기
 ```
 
-터미널 3개에서 각각 실행합니다. `.env`를 바꾸면 FastAPI와 Worker를 둘 다 다시 켭니다.
+터미널 3개에서 각각 실행한다. `.env`를 바꾸면 FastAPI와 Worker를 둘 다 다시 켠다.
 
 ```bash
 docker compose up -d   # Redis(6380) + PostgreSQL(5433)
@@ -58,11 +58,11 @@ source .venv/bin/activate && python -m uvicorn main:app --reload
 
 ## 테스트
 
-테스트는 DB에 글을 쓰고 지우므로 임시 SQLite로 돌립니다.
-
 ```bash
-DATABASE_URL=sqlite:////tmp/test_sentiment.db python -m pytest -q
+python -m pytest -q
 ```
+
+테스트는 글을 쓰고 지운다. `.env`에 실제 DB 주소가 있어도 `tests/conftest.py`가 늘 임시 SQLite로 바꾸므로, 저장된 글은 건드리지 않는다. 모델과 Redis도 가짜로 바꿔 Docker 없이 돈다.
 
 ## DB 확인
 
@@ -71,7 +71,7 @@ DATABASE_URL=sqlite:////tmp/test_sentiment.db python -m pytest -q
 
 ## 새 PC에서 시작할 때
 
-clone만으로는 실행되지 않습니다. 아래는 Git에 없습니다.
+clone만으로는 실행되지 않는다. 아래는 Git에 없다.
 
 | 없는 것 | 해결 |
 |---|---|
@@ -80,4 +80,4 @@ clone만으로는 실행되지 않습니다. 아래는 Git에 없습니다.
 | PostgreSQL 데이터 | 빈 DB로 시작. FastAPI를 켜면 `text_items` 테이블 생성 |
 | Hugging Face 모델 | 첫 실행 때 자동 다운로드 (약 520MB) |
 
-`.env` 항목이 빠져 있으면 실행할 때 어떤 값이 없는지 알려 줍니다.
+`.env` 항목이 빠져 있으면 실행할 때 어떤 값이 없는지 알려 준다.

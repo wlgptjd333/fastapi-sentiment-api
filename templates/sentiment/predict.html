@@ -1,13 +1,13 @@
-{% extends "base.html" %}{% from "sentiment/_tone.html" import verdict %}
+{% extends "base.html" %}{% from "sentiment/_tone.html" import bubble %}
 {% block title %}바로 분석 · 감정분석{% endblock %}
 {% block content %}
-<h1>문장의 감정 읽기</h1><p>문장을 입력하면 모델이 고른 감정과 점수를 바로 보여 줍니다.</p>
+<h1>좋은 말일까, 나쁜 말일까?</h1>
 <form method="post" action="{{ url_for('predict') }}">
-<label for="text">문장 입력</label><textarea id="text" name="text" rows="3" maxlength="500" placeholder="예: 오늘 받은 물건이 생각보다 좋네요">{{ text }}</textarea>
+<label class="hidden" for="text">문장 입력</label><textarea id="text" name="text" rows="3" maxlength="500" placeholder="문장 입력">{{ text }}</textarea>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-<div class="actions"><button type="submit">분석하기</button><a class="btn" href="{{ url_for('predict_page') }}">초기화</a></div>
+<div class="actions"><button type="submit">분석</button><a class="btn" href="{{ url_for('predict_page') }}">초기화</a></div>
 </form>
 {% if result %}
-<section class="reading" aria-label="결과"><p class="sentence">{{ result.input }}</p>{{ verdict(result.label, result.score) }}</section>
+<section class="reading" aria-label="결과">{{ bubble(result.input, result.label, result.score) }}</section>
 {% endif %}
 {% endblock %}
