@@ -1,5 +1,7 @@
 # FastAPI Sentiment
 
+> 보관한 저장소. 이후 작업은 [vision-ai-lab](https://github.com/wlgptjd333/vision-ai-lab/tree/main/subject09_machinevision/fastapi_sentiment)에서 이어진다.
+
 Hugging Face 감정분석 API. 동기 추론에서 시작해 저장, 비동기 처리, PostgreSQL 전환까지 구조가 바뀌는 과정을 태그로 남겼다.
 
 ```mermaid
