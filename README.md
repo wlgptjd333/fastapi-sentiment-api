@@ -58,11 +58,11 @@ source .venv/bin/activate && python -m uvicorn main:app --reload
 
 ## 테스트
 
-테스트는 DB에 글을 쓰고 지우므로 임시 SQLite로 돌린다.
-
 ```bash
-DATABASE_URL=sqlite:////tmp/test_sentiment.db python -m pytest -q
+python -m pytest -q
 ```
+
+테스트는 글을 쓰고 지운다. `.env`에 실제 DB 주소가 있어도 `tests/conftest.py`가 늘 임시 SQLite로 바꾸므로, 저장된 글은 건드리지 않는다. 모델과 Redis도 가짜로 바꿔 Docker 없이 돈다.
 
 ## DB 확인
 
